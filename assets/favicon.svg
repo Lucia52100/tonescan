@@ -1,10 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#c9f47a"/>
-  <g fill="#13201c">
-    <rect x="12" y="34" width="6" height="16" rx="2"/>
-    <rect x="22" y="23" width="6" height="27" rx="2"/>
-    <rect x="32" y="29" width="6" height="21" rx="2"/>
-    <rect x="42" y="14" width="6" height="36" rx="2"/>
+  <defs>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#102a36"/>
+      <stop offset="1" stop-color="#050e14"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#field)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="12" fill="none" stroke="#4b7b88" stroke-width="1" opacity=".75"/>
+  <g fill="none" stroke="#85b1bd" stroke-width=".8" opacity=".24">
+    <path d="M11 21H53M11 32H53M11 43H53"/>
+    <path d="M22 16V48M32 16V48M42 16V48"/>
   </g>
-  <path d="M10 49h44" stroke="#13201c" stroke-width="2" stroke-linecap="round"/>
+  <path d="M11 44H53" fill="none" stroke="#ff6b9d" stroke-width="1.6" stroke-linecap="square"/>
+  <path d="M11 40C16 39 18 26 24 27S29 47 35 40 41 19 47 23 51 36 53 33" fill="none" stroke="#55dcd4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M11 35H15M49 35H53" fill="none" stroke="#eef4df" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M8 16V8H16M56 16V8H48" fill="none" stroke="#8fbac4" stroke-width="1.3" opacity=".8"/>
 </svg>

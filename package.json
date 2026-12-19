@@ -1,9 +1,9 @@
 {
   "name": "tonescan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "影调体检台 ToneScope — 本地离线的图像影调分析工具，提供 RGB 直方图、通道溢出与像素取样。",
+  "description": "ToneScope 影调分析台：在浏览器内离线读取照片的 RGB 直方图、编码亮度、通道溢出与像素取样。",
   "license": "MIT",
   "scripts": {
     "test": "node --test tests/*.test.cjs",

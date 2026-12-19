@@ -1,10 +1,10 @@
-const CACHE_NAME = "tonescan-static-v1.0.0-r2";
+const CACHE_NAME = "tonescan-static-v1.1.0-darkroom-r2";
+const CACHE_PREFIX = "tonescan-static-";
 const PRECACHE = [
   "./",
   "./index.html",
   "./styles.css",
   "./assets/fonts/noto-sans-sc.woff2",
-  "./assets/fonts/noto-serif-sc.woff2",
   "./src/app.js",
   "./src/analysis.js",
   "./manifest.webmanifest",
@@ -23,7 +23,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((names) => Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))))
+      .then((names) => Promise.all(names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME).map((name) => caches.delete(name))))
       .then(() => self.clients.claim()),
   );
 });

@@ -2,49 +2,182 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#faf9f5">
-  <title>公式与边界 · 影调体检台 ToneScope</title>
-  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#050c11">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="ToneScope 影调分析台的读数依据：8 位 RGB 与编码亮度、直方图、分位数与影调分档、通道溢出阈值、5 × 5 像素取样、本地处理与离线缓存边界。">
+  <title>读数公式与适用边界 · ToneScope 影调分析台</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="guide.css">
 </head>
-<body>
-  <header><a class="brand" href="../index.html"><span>影调体检台</span><small>TONESCOPE · FIELD NOTES</small></a><a class="back" href="../index.html">回到灯箱 <span aria-hidden="true">←</span></a></header>
-  <main>
-    <section class="intro">
-      <p class="eyebrow">READING NOTES — 读片说明</p>
-      <h1>读懂影调，<br><em>也读懂它的边界。</em></h1>
-      <p class="lead">影调体检台不是修图软件，也不是测光表。它是一个本地的、只读的 8-bit 像素观察器：把已经渲染到屏幕上的照片缩小成分析样本，告诉你亮度分布、通道剪裁和取样点数值。</p>
-      <div class="chips"><span>不读 RAW</span><span>不做自动修图</span><span>不上传图片</span><span>不写浏览器存储</span></div>
-    </section>
-    <article>
-      <section>
-        <span class="num">01</span>
-        <div><h2>分析的是什么</h2><p>选择、拖入或粘贴照片后，浏览器把图像解码成 RGB 像素并画到离屏画布。若长边超过 <b>960 px</b>，会按比例用 Canvas 的高质量平滑缩小再分析；较大的原图只影响预览分辨率和取样粒度，不改变本页的统计定义。PNG 等带透明通道的图只统计 <code>alpha ≥ 16</code> 的像素，其余视为透明省略。</p><p>这里的 RGB 是浏览器交给画布的 8-bit 显示编码值，通常为 sRGB，不是线性光，也没有相机 RAW 的感光数据。不同浏览器、色彩管理设置和原文件 ICC 配置可能改变解码后的像素；需要严格比较时，请使用校准显示器、统一导出到同一色彩空间，并打开同一张导出图。</p></div>
+<body class="guide-page">
+  <a class="skip-link" href="#guide-main">跳到正文</a>
+  <header class="guide-top">
+    <div class="guide-top-inner">
+      <a class="guide-brand" href="./index.html" aria-label="ToneScope 影调分析台首页">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <rect x="2" y="2" width="28" height="28" rx="3" fill="#0b1d28" stroke="#4d7a85"></rect>
+          <path d="M6 21H11L14 11L18 25L21 15H26" fill="none" stroke="#77efe3" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"></path>
+          <path d="M6 26H26" stroke="#ff6b9d" stroke-width="1.5"></path>
+        </svg>
+        <span class="guide-brand-name">ToneScope</span>
+        <span class="guide-brand-cn">影调分析台</span>
+      </a>
+      <a class="guide-back" href="./index.html">返回分析台 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="guide-main" class="guide-main">
+    <header class="guide-head">
+      <p class="eyebrow">READOUT SPEC / 读数依据</p>
+      <h1>影调分析的读数依据<br>与适用边界</h1>
+      <p class="guide-lead">ToneScope 影调分析台在浏览器内读取照片像素，给出 RGB 直方图、编码亮度、影调区间、通道溢出与局部取样。以下口径说明每组数字从哪里来，也说明它们不能替拍摄或后期决定什么。</p>
+      <ul class="facts-chips" aria-label="核心属性">
+        <li>浏览器内完成</li>
+        <li>原图不上传</li>
+        <li>不写浏览器存储</li>
+        <li>纯计算模块可复核</li>
+      </ul>
+      <nav class="guide-toc" aria-label="本页读数章节">
+        <a href="#scope">01 读取范围</a>
+        <a href="#luma">02 亮度与直方图</a>
+        <a href="#stats">03 统计与分档</a>
+        <a href="#clipping">04 溢出检查</a>
+        <a href="#sampling">05 取样与均值</a>
+        <a href="#privacy">06 本地与离线</a>
+      </nav>
+    </header>
+
+    <article class="guide-article">
+      <section id="scope" class="spec-section" aria-labelledby="scope-title">
+        <div class="spec-heading">
+          <span class="spec-index" aria-hidden="true">01</span>
+          <h2 id="scope-title">浏览器解码出的可见 RGB 像素</h2>
+        </div>
+        <p>照片由浏览器原生解码，随后绘制到不显示的 Canvas 并读取像素。分析对象只是浏览器解码后的显示用 RGB 栅格数据，不是相机原始数据，也不是传感器线性读数。</p>
+        <ul>
+          <li><strong>采样尺寸：</strong>原图长边超过 960 px 时按同比例缩到长边 960 px，再读取绘制后的像素；原图尺寸与分析采样尺寸会分开标明，像素坐标、分位数和比例都以分析采样为准。</li>
+          <li><strong>重采样与锐度：</strong>缩采样使用浏览器的高质量平滑。极细的高光边缘、噪点与纹理可能被平滑、混合，或占比改变。判断单像素细节应回到 100% 原图查看。</li>
+          <li><strong>透明度：</strong>alpha 小于 16 的像素视为透明并排除，不当作黑色计入；alpha 达到 16 的像素作为可见像素参与计算，只有颜色通道达到极值才可能触发溢出。</li>
+          <li><strong>颜色含义：</strong>8 位显示 RGB 的数值通常与 sRGB 编码近似。浏览器色彩管理、显示配置、图片内嵌配置与导出方式都会影响读数，因此这些数字描述的是传入的这份图像，而非真实世界亮度。</li>
+        </ul>
+        <p class="boundary"><strong>不覆盖：</strong>RAW 拜耳阵列、除马赛克、相机 Log 或 HDR 场景线性值、绝对曝光档位、ICC 色彩空间转换与真实肤色还原。</p>
       </section>
-      <section>
-        <span class="num">02</span>
-        <div><h2>亮度 Y′：为什么不是“真实亮度”</h2><p>每个像素的编码亮度使用 <code>Y′ = 0.2126·R + 0.7152·G + 0.0722·B</code>，其中 R、G、B ∈ [0, 255]，四舍五入到整数后计入亮度直方图。这是显示编码域的 Rec.709 亮度近似，<b>不是 CIE 线性亮度</b>，也不是曝光值的 stops。它能很好地描述“屏幕上看起来哪里亮”，不能直接换算成物理场景亮度或曝光补偿。</p><p>通道直方图分别统计 R、G、B 每个通道的 0–255 频数。纵轴用 <code>√(count)</code> 缩放，让接近 0 的尾部和窄峰也能看见；因此直方图的视觉高度不是原始像素数。各通道面积使用叠加显示，颜色交叠是预期现象。</p></div>
+
+      <section id="luma" class="spec-section" aria-labelledby="luma-title">
+        <div class="spec-heading">
+          <span class="spec-index" aria-hidden="true">02</span>
+          <h2 id="luma-title">编码亮度与三通道直方图的画法</h2>
+        </div>
+        <p>每个可见像素的 8 位 R、G、B 先在 0–255 内取值，再计算编码亮度 <code>Y′</code>。公式沿用 Rec.709 的系数，但输入是显示编码值，并不先转为线性光：</p>
+        <div class="formula-block" role="math" aria-label="Y 撇等于 0.2126 乘 R 加 0.7152 乘 G 加 0.0722 乘 B，四舍五入到最接近的整数">
+          <code>Y′ = 0.2126R + 0.7152G + 0.0722B</code>
+          <span>结果四舍五入为 0–255 的整数，再计入 256 级直方图。</span>
+        </div>
+        <p>因此 <code>Y′</code> 是便于比较影调分布的编码亮度，不是 CIE 线性亮度，也不是以曝光档位为单位的物理亮度。彩色区域里，不同颜色可以拥有相同编码亮度；绿色权重较高，蓝色权重较低。</p>
+        <ul>
+          <li><strong>直方图：</strong>红、绿、蓝三个通道各有一条 0–255 的计数分布；亮度分布由上述四舍五入后的整数 <code>Y′</code> 统计。</li>
+          <li><strong>纵轴：</strong>纵轴按计数的算术平方根（√计数）绘制。这样低计数的小峰不会完全贴底，但视觉高度不再是线性计数，不能直接用柱高比较倍数。</li>
+          <li><strong>叠加显示：</strong>三个通道以加色方式叠放，重叠处会出现混合色；它们不是三个独立百分比，也不该把叠加后的颜色当作品红或青色的独立通道。</li>
+          <li><strong>溢出留在桶内：</strong>0 与 255 处仍按原始计数绘制。两端是否值得注意，由下方溢出比例单独报告。</li>
+        </ul>
       </section>
-      <section>
-        <span class="num">03</span>
-        <div><h2>分位数与影调三区</h2><p>P1、P5、P50、P95、P99 是整数编码亮度的最近秩分位数：把可见像素的亮度从小到大排列，p 百分位的秩为 <code>⌈p/100 · N⌉</code>（从 1 开始），再减去 1 得数组下标。亮度直方图直接累计频数，结果与排序一致。P50 即中位亮度；P5–P95 的差称<b>反差跨度</b>，仅用于描述中心 90% 影调铺得多开。</p><p>影调三区按编码值切分：暗部 <code>&lt; 64</code>，中间调 <code>64–191</code>，高光 <code>≥ 192</code>。这是透明的工程约定，不是安塞尔·亚当斯分区、不是相机测光档，也不是审美分级。反差跨度读数：<b>0–59</b> 偏平、<b>60–149</b> 适中、<b>150–255</b> 较高；只描述分布形状，不告诉你该拉曲线还是保留灰雾。</p></div>
+
+      <section id="stats" class="spec-section" aria-labelledby="stats-title">
+        <div class="spec-heading">
+          <span class="spec-index" aria-hidden="true">03</span>
+          <h2 id="stats-title">分位数的秩、影调分档与反差等级</h2>
+        </div>
+        <p>亮度分位数取最近秩：把可见像素的整数亮度升序排列，样本数为 <code>N</code>，对百分位 <code>p</code> 计算 <code>rank = ⌈p / 100 × N⌉</code>，再取从 1 开始计数的第 <code>rank</code> 个值。这个定义与直接按排序取值一致，可从直方图累计计数复核。</p>
+        <ul>
+          <li><strong>报告的分位点：</strong>P1、P5、P50、P95、P99。P50 是常规语境下的中位数；P5–P95 的数值差是中间 90% 像素的编码亮度跨度，不把两端的极端像素纳入这个跨度。</li>
+          <li><strong>影调三段：</strong>编码亮度小于 64 计为暗部，64–191 计为中间调，192–255 计为高光。这是自定义的读数分段，不是亚当斯区域系统，也不对应相机曝光档位。</li>
+        </ul>
+        <div class="table-scroll" role="region" aria-label="反差等级表，可横向滚动" tabindex="0">
+          <table class="spec-table">
+            <caption>P5–P95 跨度与反差分级的对应关系</caption>
+            <thead>
+              <tr><th scope="col">P5–P95 跨度（编码亮度级）</th><th scope="col">界面用词</th><th scope="col">读法</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>0–59 级</td><td>偏平</td><td>中间 90% 像素集中在较窄的亮度范围。</td></tr>
+              <tr><td>60–149 级</td><td>适中</td><td>亮度层次分布在中等跨度内。</td></tr>
+              <tr><td>150–255 级</td><td>较高</td><td>中间 90% 像素跨越较宽的亮度范围。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>等级只是对分布的描述性命名，不代表画面好坏，也不直接给出调整建议。高反差可能是刻意布光，偏平可能是雾、低对比场景或柔和风格；需要结合拍摄意图判断。</p>
       </section>
-      <section>
-        <span class="num">04</span>
-        <div><h2>“溢出”计数到底数了什么</h2><div class="table-wrap"><table><thead><tr><th>读数</th><th>判据（单个像素）</th><th>含义</th></tr></thead><tbody><tr><td>至少一个通道到顶</td><td>R=255 或 G=255 或 B=255</td><td>彩色高光可能已有单通道撞顶，通道里的信息无法恢复</td></tr><tr><td>三个通道全白</td><td>R=G=B=255</td><td>该像素为纯白，所有通道均可能剪裁</td></tr><tr><td>至少一个通道并底</td><td>R=0 或 G=0 或 B=0</td><td>可能是死黑，也可能是饱和色块中某通道为零，需打开 100% 视图判断</td></tr><tr><td>三个通道全黑</td><td>R=G=B=0</td><td>该像素为纯黑，所有通道均可能剪裁</td></tr></tbody></table></div><p>百分比的分母始终是可见像素数。界面中“高光”提示把单通道到顶占比 <b>≥ 0.05%</b> 视为需要注意，<b>≥ 1%</b> 提升为暖色警示；暗部同理。0.05% 以下的非零值显示为 <code>&lt;0.1%</code>，并非零。剪裁是已经发生的编码极限，靠后期不一定能找回细节；但一定比例的纯黑/纯白也可能是灯光、夜景、剪影或高调作品的创作选择，读数不判断对错。</p></div>
+
+      <section id="clipping" class="spec-section" aria-labelledby="clipping-title">
+        <div class="spec-heading">
+          <span class="spec-index" aria-hidden="true">04</span>
+          <h2 id="clipping-title">通道极值、溢出比例与提示阈值</h2>
+        </div>
+        <p>溢出比例的分母都是可见像素总数。以下四项分别回答“有没有通道撞到端点”和“整个像素是否已经挤到纯白或纯黑”：</p>
+        <div class="table-scroll" role="region" aria-label="溢出指标表，可横向滚动" tabindex="0">
+          <table class="spec-table">
+            <caption>四项通道与端点溢出指标</caption>
+            <thead>
+              <tr><th scope="col">指标</th><th scope="col">判定条件</th><th scope="col">需要注意的含义</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>单通道高光溢出</td><td>R、G、B 中任意一个等于 255</td><td>饱和的彩色也可能触发，不等于整片区域纯白。</td></tr>
+              <tr><td>三通道全白</td><td>R、G、B 同时等于 255</td><td>三个通道都到达 8 位上限。</td></tr>
+              <tr><td>单通道暗部溢出</td><td>R、G、B 中任意一个等于 0</td><td>高饱和的蓝、绿或红也可能触发，不等于画面纯黑。</td></tr>
+              <tr><td>三通道全黑</td><td>R、G、B 同时等于 0</td><td>三个通道都到达 8 位下限；透明的排除像素不计入。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>提示逻辑：</strong>对应比例达到 1% 时列为高优先级观察项；达到 0.05% 但不足 1% 时提示存在溢出；非零但不足 0.05% 的比例仍照常显示为小于 0.1% 的数值（写作 &lt;0.1%），不写成 0，也不升级为警告。</li>
+          <li><strong>技术边界：</strong>总溢出可能互相抵消——一处高光裁切与另一处暗部丢失同时存在时，平均值仍可能看似正常。反过来，高饱和度商品、霓虹或舞台灯经常本来就有单通道撞边，那可能是有意为之。</li>
+          <li><strong>不可恢复信息：</strong>一旦原图或导出文件已经把通道压到极值，8 位文件里通常无法找回该通道原有层次；ToneScope 能指出位置与比例，但不能证明可恢复，也不替作者判断裁切是否合理。</li>
+        </ul>
       </section>
-      <section>
-        <span class="num">05</span>
-        <div><h2>通道均值、偏色与取样点</h2><p>通道均值是全部可见像素的算术平均 R/G/B（0–255）。相对绿色的差百分比定义为 <code>(meanR − meanG) ÷ meanG × 100%</code>，蓝色同理；绿色均值为 0 时显示“—”。它只反映画面整体的颜色能量：大片蓝天会让红色相对绿色显著偏低，却不一定代表白平衡错误。<b>这不是灰世界白平衡算法，也不输出色温、色调或校色建议。</b></p><p>点击预览会读取分析缩放后图像上的一个像素，显示原始 8-bit RGB、HEX、编码亮度和周围 5×5（半径 2 px）的均值。十字线与圆圈只画在另一张预览画布上，不写入文件。由于分析图可能被缩小，取样值不一定等于原始大图的同一物理位置；它是快速核对，不是校色吸管或原始 RAW 采样器。</p><p>浏览器会按系统色彩管理呈现图片；Canvas 分析值以浏览器解码结果为准。透明像素被排除，因此透明区域不会稀释平均值或计作纯黑。缩小的平滑核也会混合边缘像素，细小的高光点、噪点或单像素过曝可能在统计中被平均；要判断细节请回到原图 100% 与原始文件。</p></div>
+
+      <section id="sampling" class="spec-section" aria-labelledby="sampling-title">
+        <div class="spec-heading">
+          <span class="spec-index" aria-hidden="true">05</span>
+          <h2 id="sampling-title">点读坐标、5 × 5 邻域与通道均值</h2>
+        </div>
+        <p>分析完成后，点击预览图上的任意位置可读取分析采样中的一个像素。十字线与圆圈只为辅助定位，画在预览 Canvas 上，不会写入、下载或修改照片。</p>
+        <ul>
+          <li><strong>点读内容：</strong>目标像素的 R、G、B 整数、十六进制色值、按编码亮度公式得到的 <code>Y′</code>（保留一位小数），以及分析图坐标。坐标从分析采样左上角开始，不是原图物理坐标，也不是相机 RAW 坐标。</li>
+          <li><strong>周围 5 × 5 平均值：</strong>以点选位置为中心，取横向和纵向各最多 5 个像素（半径 2），去掉已经排除的透明像素后，分别求周围像素 R、G、B 的算术平均并四舍五入显示。中心像素的颜色与周围均值是两组不同读数。</li>
+          <li><strong>用途边界：</strong>这里不是 Photoshop 的取样器，不读取或管理 ICC，不做跨色彩空间换算。缩采样后的单点也可能混合邻近像素；做精细修图时，应把这里当作快速定位，再回 100% 原图核对。</li>
+        </ul>
+        <p>全图通道均值同样是可见像素的算术平均。通道差值为 <code>ΔR = (meanR − meanG) ÷ meanG × 100%</code>，蓝色以同样方式相对绿色计算；当绿色均值为 0 时显示长横线而不是编造比例。</p>
+        <p class="boundary"><strong>不推导白平衡：</strong>通道均值差只能描述整体偏色倾向，不能替代灰卡、色卡或白平衡校正。蓝色天空、森林或大面积红墙都会显著改变均值。它不是自动白平衡依据，也不提供色温、色调或调色参数。</p>
       </section>
-      <section>
-        <span class="num">06</span>
-        <div><h2>隐私、离线与可复现验证</h2><p>选片使用浏览器的本地 File 与 Object URL；图像不送进网络。应用的 CSP 明确禁用 <code>connect-src</code>，不使用分析、广告、统计、账号、Cookie 或本地存储。页面重开就是空灯箱；清空后释放预览对象。Service Worker 只缓存站点自身的最小静态外壳，首次通过 HTTPS 访问并激活后可离线重开；它不缓存、也不上传你的照片。</p><p>纯计算位于独立的 <code>src/analysis.js</code>，不依赖 DOM；Node 内置测试验证 RGB/亮度直方图守恒、透明像素排除、剪裁口径、分位数、取样和报告边界。浏览器回归则会在本机 Chrome 中用示例图检查载入、拖放、粘贴、统计、取样、错误恢复、换图、清空、键盘焦点、移动端无横向溢出、离线刷新和零第三方请求。</p><div class="callout"><b>一句话边界：</b>它帮助你看见照片里的光如何分布，不评价照片，不修复照片，也不替你决定它应该是什么样。</div></div>
+
+      <section id="privacy" class="spec-section" aria-labelledby="privacy-title">
+        <div class="spec-heading">
+          <span class="spec-index" aria-hidden="true">06</span>
+          <h2 id="privacy-title">本地处理、离线外壳与数据留存</h2>
+        </div>
+        <p>除首次取得静态文件（包括离线缓存所需的 Service Worker 及其外壳资源）外，照片读取、取样统计与结果呈现都在当前浏览器页面内完成。没有账号、上传接口、分析统计、广告或第三方嵌入。</p>
+        <ul>
+          <li><strong>内容安全策略：</strong>页面 CSP 以 <code>default-src 'none'</code> 为默认，图片允许本地、<code>blob:</code> 与 <code>data:</code>，脚本只允许本站文件，并设置 <code>connect-src 'none'</code>，不通过脚本向外发送数据。</li>
+          <li><strong>照片与预览：</strong>导入的文件仅以内存中的图像与 Canvas 预览存在；不写入 Local Storage、IndexedDB 或浏览器缓存。关闭或刷新页面后重新打开为空白；点击移除照片会释放预览、取样与保存在内存中的分析副本。</li>
+          <li><strong>Service Worker：</strong>离线能力只缓存站点自带的静态外壳，不拦截或缓存上传图片、用户文件或分析结果。首次在线访问且 Service Worker 激活后，可离线重新打开本站并继续在本地分析照片；普通跨域图片受同源限制，仍可在页面内直接选择本地文件。</li>
+          <li><strong>可复核的数学：</strong>统计与报告文字生成集中在独立的纯计算模块，不依赖 DOM；自动测试覆盖直方图守恒、透明排除、通道溢出、最近秩分位数、邻域取样、格式化和阈值提示。</li>
+        </ul>
+        <p class="boundary"><strong>设备边界：</strong>页面不替你保管照片，不替代原始文件的备份；浏览器扩展、系统截屏或其他本机软件不在本工具的控制范围内。</p>
       </section>
     </article>
+
+    <aside class="guide-coda" aria-label="读数结论边界">
+      <p class="eyebrow">WHERE READOUTS STOP</p>
+      <p class="guide-coda-line">读数帮助你看清分布、溢出与局部颜色，<strong>不评价好坏、不修复画面、不替代创作决定。</strong></p>
+      <a class="guide-cta" href="./index.html">回到 ToneScope 影调分析台 <span aria-hidden="true">↗</span></a>
+    </aside>
   </main>
-  <footer><span>影调体检台 ToneScope v1.0.0</span><span>读光，不替你决定。</span><a href="../index.html">回到灯箱</a></footer>
+
+  <footer class="guide-foot">
+    <p>ToneScope 影调分析台 <span aria-hidden="true">/</span> 本地读数，边界清晰。</p>
+    <p><a href="./index.html">分析台</a><span aria-hidden="true">·</span><a href="./index.html#tool-intro">工具介绍</a></p>
+  </footer>
 </body>
 </html>

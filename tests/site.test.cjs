@@ -51,10 +51,10 @@ test("PWA manifest is complete, local and matches generated icon dimensions", ()
 
 test("offline shell precaches every app resource in the same origin", () => {
   const sw = read("sw.js");
-  assert.match(sw, /tonescan-static-v1\.0\.0/);
+  assert.match(sw, /tonescan-static-v1\.1\.0-darkroom-r2/);
   const block = sw.match(/const PRECACHE = \[([\s\S]+?)\];/)[1];
   const entries = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(entries.length, 12);
+  assert.equal(entries.length, 13);
   for (const entry of entries) {
     assert.ok(!/^[a-z]+:/i.test(entry), entry);
     if (entry === "./") continue;
@@ -62,7 +62,11 @@ test("offline shell precaches every app resource in the same origin", () => {
   }
   assert.ok(entries.includes("./src/app.js") && entries.includes("./src/analysis.js") && entries.includes("./docs/GUIDE.html"));
   assert.ok(entries.includes("./assets/favicon.svg"));
+  assert.ok(entries.includes("./assets/fonts/noto-sans-sc.woff2"));
+  assert.ok(!entries.includes("./assets/fonts/noto-serif-sc.woff2"));
   assert.match(sw, /url\.origin !== self\.location\.origin/);
+  assert.match(sw, /const CACHE_PREFIX = "tonescan-static-";/);
+  assert.match(sw, /names\.filter\(\(name\) => name\.startsWith\(CACHE_PREFIX\) && name !== CACHE_NAME\)/);
 });
 
 test("delivery pages are Chinese, responsive and self contained", () => {
@@ -77,4 +81,7 @@ test("delivery pages are Chinese, responsive and self contained", () => {
   const gauge = read("docs/GUIDE.html");
   assert.ok(!/<script\b/i.test(gauge));
   assert.match(gauge, /不是/);
+  const readme = read("README.md");
+  assert.match(readme, /^# ToneScope 影调分析台/m);
+  for (const legacy of ["影调体检台", "读懂影调", "再决定怎么调"]) assert.ok(!readme.includes(legacy), legacy);
 });
