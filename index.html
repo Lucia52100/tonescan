@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#0b1210">
-  <meta name="description" content="影调体检台 ToneScope：把照片拖进浏览器，离线查看直方图、影调分布、通道溢出与像素取样。不上传原图。">
-  <title>影调体检台 ToneScope · 本地阅片灯箱</title>
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="影调体检台 ToneScope 是运行于浏览器的本地图像分析工具，提供 RGB 直方图、影调区间、通道溢出与像素取样，为曝光和色彩判断提供可复核的依据。照片不上传。">
+  <title>影调体检台 ToneScope｜本地图像影调与 RGB 直方图分析</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -20,7 +20,7 @@
       <span><b>影调体检台</b><small>TONESCOPE · LOCAL TONE LAB</small></span>
     </a>
     <nav aria-label="站点导航">
-      <span class="online-dot">离线可用 · 原图不出机</span>
+      <span class="online-dot">本地分析 · 照片不上传</span>
       <a class="guide-link" href="docs/GUIDE.html">公式与边界 <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -28,18 +28,18 @@
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span>LIGHT ROOM NOTES</span><i aria-hidden="true"></i>给后期人的本地阅片灯箱</p>
-        <h1 id="hero-title">先看清影调，<br><em>再动曲线。</em></h1>
-        <p class="lead">把一张照片放上灯箱。直方图、影调分布、通道溢出和像素取样，都在你的浏览器里读完；没有上传，也没有“一键美化”的幻觉。</p>
+        <p class="eyebrow"><span>TONESCOPE</span><i aria-hidden="true"></i>本地影调分析工具</p>
+        <h1 id="hero-title">读懂影调，<br><em>再决定怎么调。</em></h1>
+        <p class="lead">影调体检台在后期处理前，为照片的亮度结构与色彩分布提供清晰的读数。RGB 直方图、影调区间、通道溢出与像素取样可同步查看；全部分析在浏览器内完成，原图不会离开当前设备。</p>
         <ul class="hero-tags" aria-label="产品特点">
-          <li>本地像素分析</li><li>不上传原图</li><li>断网也能读片</li>
+          <li>本地像素分析</li><li>原图不上传</li><li>离线可复核</li>
         </ul>
       </div>
       <div class="hero-graphic" aria-hidden="true">
         <svg viewBox="0 0 420 420" role="presentation">
           <defs>
-            <radialGradient id="lens" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#e7ffb1"/><stop offset=".38" stop-color="#96d160"/><stop offset="1" stop-color="#17352f"/></radialGradient>
-            <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e8ffb0"/><stop offset="1" stop-color="#6cc6b0"/></linearGradient>
+            <radialGradient id="lens" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#f0d2a5"/><stop offset=".38" stop-color="#c88864"/><stop offset="1" stop-color="#473025"/></radialGradient>
+            <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e6b18f"/><stop offset=".5" stop-color="#d4926c"/><stop offset="1" stop-color="#789487"/></linearGradient>
           </defs>
           <circle cx="210" cy="210" r="178" class="ring ring-outer"/>
           <circle cx="210" cy="210" r="146" class="ring"/>
@@ -52,7 +52,7 @@
           </g>
           <text x="210" y="188" text-anchor="middle" class="graphic-mini">LIVE VIEW · 8-BIT</text>
           <text x="210" y="246" text-anchor="middle" class="graphic-big">0—255</text>
-          <text x="210" y="274" text-anchor="middle" class="graphic-mini">读光，不替你决定</text>
+          <text x="210" y="274" text-anchor="middle" class="graphic-mini">直方图 · 影调 · 通道</text>
           <text x="210" y="393" text-anchor="middle" class="graphic-mini">SIGNAL / TONE / INTENT</text>
         </svg>
       </div>
@@ -61,27 +61,27 @@
     <section class="workspace" id="workspace" aria-label="本地阅片台">
       <article class="load-card" aria-labelledby="load-title">
         <div class="section-kicker"><span>01</span> / LOAD A FRAME</div>
-        <h2 id="load-title">把照片放上灯箱</h2>
+        <h2 id="load-title">导入待分析照片</h2>
 
         <div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="选择或拖入一张照片，也可以直接粘贴剪贴板中的图片">
           <div class="empty-state" id="empty-state">
             <div class="drop-glyph" aria-hidden="true"><span></span><i></i></div>
-            <strong>拖到这里，或点击选片</strong>
+            <strong>拖入照片，或点击选择文件</strong>
             <p>支持 JPEG、PNG、WebP、AVIF 等浏览器可解码格式，也可以直接 Ctrl / ⌘ + V 粘贴截图。</p>
             <span class="format-note">建议不超过 50 MB · 原文件不会被修改</span>
           </div>
           <div class="preview-shell" id="preview-shell" hidden>
             <canvas id="preview-canvas" aria-label="照片预览，点击任意位置取样"></canvas>
-            <span class="pick-hint">在照片上点一下，读取该像素与 HEX</span>
+            <span class="pick-hint">点击画面任意位置，查看像素色值与 HEX</span>
           </div>
         </div>
         <input class="visually-hidden" id="file-input" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
 
         <div class="load-actions">
-          <button class="button primary" id="pick-button" type="button">选择一张照片 <span aria-hidden="true">↗</span></button>
-          <button class="button quiet" id="clear-button" type="button" hidden>清空灯箱</button>
+          <button class="button primary" id="pick-button" type="button">选择照片 <span aria-hidden="true">↗</span></button>
+          <button class="button quiet" id="clear-button" type="button" hidden>移除当前照片</button>
         </div>
-        <p class="file-line" id="file-line">还没有载入文件。</p>
+        <p class="file-line" id="file-line">尚未导入照片。</p>
         <p class="privacy-line"><span aria-hidden="true">◉</span> 本地解码 · 不上传 · 不写缓存，清空即释放预览</p>
 
         <section class="sample-card" id="sample-card" aria-labelledby="sample-title" hidden>
@@ -101,16 +101,16 @@
         <div class="readout-head">
           <div>
             <div class="section-kicker light"><span>02</span> / READOUT</div>
-            <h2 id="readout-title">灯箱读数</h2>
+            <h2 id="readout-title">分析读数</h2>
           </div>
           <span class="status-pill" id="status-pill">等待照片</span>
         </div>
 
         <div class="results-empty" id="results-empty">
           <div class="empty-hist" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <h3>还没有底片。</h3>
-          <p>左侧载入一张照片后，这里会出现四组读数：<b>直方图</b>、<b>影调分布</b>、<b>通道溢出</b>和<b>通道均值</b>。它只描述这张图的 8-bit 显示信号，不给照片打分。</p>
-          <ol class="how-list"><li><span>01</span>放上一张照片</li><li><span>02</span>看两端有没有剪裁</li><li><span>03</span>点画面，核对局部像素</li></ol>
+          <h3>等待载入照片</h3>
+          <p>导入照片后，这里会呈现四组读数：<b>直方图</b>、<b>影调分布</b>、<b>通道溢出</b>和<b>通道均值</b>。读数只描述这张图的 8-bit 显示信号，不对照片作评价。</p>
+          <ol class="how-list"><li><span>01</span>导入一张照片</li><li><span>02</span>查看亮部与暗部剪裁</li><li><span>03</span>取样核对局部像素</li></ol>
         </div>
 
         <div class="results" id="results" hidden>
@@ -132,7 +132,7 @@
 
           <div class="detail-grid">
             <section class="tone-panel" aria-labelledby="tone-title">
-              <div class="panel-line"><h3 id="tone-title">影调住哪里</h3><span>按编码亮度分三区</span></div>
+              <div class="panel-line"><h3 id="tone-title">影调区间分布</h3><span>按编码亮度分三区</span></div>
               <div class="meter-row"><span>暗部 <small>&lt;64</small></span><progress id="bar-shadows" max="100" value="0" aria-label="暗部占比"></progress><b id="tone-shadows">—</b></div>
               <div class="meter-row"><span>中间调 <small>64–191</small></span><progress id="bar-mids" max="100" value="0" aria-label="中间调占比"></progress><b id="tone-mids">—</b></div>
               <div class="meter-row"><span>高光 <small>≥192</small></span><progress id="bar-highlights" max="100" value="0" aria-label="高光占比"></progress><b id="tone-highlights">—</b></div>
@@ -157,7 +157,7 @@
               <p class="fine">相对绿色：红 <b id="delta-r">—</b>，蓝 <b id="delta-b">—</b>。彩色主体会改变均值，所以这不是白平衡结论。</p>
             </section>
             <section class="finding-panel" aria-labelledby="finding-title">
-              <div class="panel-line"><h3 id="finding-title">先看这几件事</h3><span>阅片提示</span></div>
+              <div class="panel-line"><h3 id="finding-title">关键观察</h3><span>阅片提示</span></div>
               <ul class="findings" id="findings"></ul>
             </section>
           </div>
@@ -167,12 +167,12 @@
       </article>
     </section>
 
-    <p class="safety-note"><span aria-hidden="true">✦</span> 影调体检台读的是已经渲染成 sRGB 预览的像素。它不读 RAW、不做色彩管理、不替代直方图与校准显示器，更不替你决定一张照片该是什么样。</p>
+    <p class="safety-note"><span aria-hidden="true">✦</span> 影调体检台读取的是已渲染为 sRGB 预览的像素。它不解析 RAW、不做色彩管理，也不能替代校准显示器与实验室直方图；读数用于支持判断，不替代创作者对影调的取舍。</p>
   </main>
 
   <footer class="site-foot">
     <span><b>影调体检台</b> TONESCOPE</span>
-    <span>读光，不替你决定。</span>
+    <span>为曝光与色彩决策提供可复核的依据。</span>
     <span><a href="docs/GUIDE.html">公式、假设与边界</a><a href="https://github.com/Lucia52100/tonescan">源代码 ↗</a></span>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

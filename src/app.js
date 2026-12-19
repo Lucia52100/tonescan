@@ -222,7 +222,7 @@ function resetView() {
   $("results").hidden = true;
   $("results-empty").hidden = false;
   $("status-pill").textContent = "等待照片";
-  $("file-line").textContent = "还没有载入文件。";
+  $("file-line").textContent = "尚未导入照片。";
 }
 
 function clearImage({ tell = true } = {}) {
@@ -232,7 +232,7 @@ function clearImage({ tell = true } = {}) {
   $("file-input").value = "";
   resetView();
   if (tell) {
-    showToast("灯箱已清空，预览与取样已释放。");
+    showToast("当前照片已移除，预览与取样已释放。");
     announce("照片与取样预览已清空。");
   }
 }

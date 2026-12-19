@@ -1,14 +1,14 @@
 # 影调体检台 · ToneScope
 
-> 先看清影调，再动曲线。
+> 先看清影调，再决定如何调整。
 
-影调体检台是给摄影与后期人的**本地、离线、只读阅片灯箱**。把 JPEG、PNG、WebP 或 AVIF 拖进浏览器，就能看见 RGB 直方图、中位亮度与反差跨度、影调三区、通道硬剪裁和可点击的像素取样。照片在浏览器内解码分析，不上传、不写 Cookie 或本地存储。
+影调体检台 ToneScope 是一款面向摄影与后期工作的**本地视觉分析工具**。将 JPEG、PNG、WebP 或 AVIF 导入浏览器，即可查看 RGB 直方图、中位亮度与反差跨度、影调区间、通道硬剪裁和像素取样读数，为曝光与色彩判断提供可复核的依据。照片在当前浏览器内解码分析，不上传，也不写入 Cookie 或本地存储。
 
 ## 实际界面
 
-![桌面端读取示例照片后的影调读数与直方图](docs/screenshots/desktop-loaded.png)
+![影调体检台 ToneScope 桌面端界面：暖象牙纸底、墨色分析读数与陶色直方图](docs/screenshots/desktop-loaded.png)
 
-<sub>桌面端：直方图、影调摘要、通道剪裁与读数排在同一页。更多画面见 [桌面取样](docs/screenshots/desktop-sampled.png) 与 [移动端](docs/screenshots/mobile-loaded.png)。</sub>
+<sub>桌面端：直方图、影调摘要、通道剪裁与读数排在同一页。更多画面见 [移动端](docs/screenshots/mobile-loaded.png) 与 [公式指南界面](docs/screenshots/guide-desktop.png)。</sub>
 
 ## 四组读数
 
