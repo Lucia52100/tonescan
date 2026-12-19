@@ -1,0 +1,14 @@
+{
+  "name": "tonescan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "影调体检台 ToneScope — 本地、离线的照片影调与像素阅片灯箱",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "check": "node --check src/analysis.js && node --check src/app.js && node --check sw.js && node --check scripts/package.mjs",
+    "package": "node scripts/package.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

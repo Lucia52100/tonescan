@@ -1,0 +1,17 @@
+{
+  "name": "影调体检台 ToneScope",
+  "short_name": "影调体检台",
+  "description": "离线优先的本地阅片灯箱：直方图、影调分布、通道溢出与像素取样。原图不上传。",
+  "lang": "zh-CN",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1210",
+  "theme_color": "#0b1210",
+  "categories": ["photo", "utilities"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

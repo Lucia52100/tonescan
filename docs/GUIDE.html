@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1210">
+  <title>公式与边界 · 影调体检台 ToneScope</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header><a class="brand" href="../index.html"><span>影调体检台</span><small>TONESCOPE · FIELD NOTES</small></a><a class="back" href="../index.html">回到灯箱 <span aria-hidden="true">←</span></a></header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">READING NOTES — 读片说明</p>
+      <h1>读懂影调，<br><em>也读懂它的边界。</em></h1>
+      <p class="lead">影调体检台不是修图软件，也不是测光表。它是一个本地的、只读的 8-bit 像素观察器：把已经渲染到屏幕上的照片缩小成分析样本，告诉你亮度分布、通道剪裁和取样点数值。</p>
+      <div class="chips"><span>不读 RAW</span><span>不做自动修图</span><span>不上传图片</span><span>不写浏览器存储</span></div>
+    </section>
+    <article>
+      <section>
+        <span class="num">01</span>
+        <div><h2>分析的是什么</h2><p>选择、拖入或粘贴照片后，浏览器把图像解码成 RGB 像素并画到离屏画布。若长边超过 <b>960 px</b>，会按比例用 Canvas 的高质量平滑缩小再分析；较大的原图只影响预览分辨率和取样粒度，不改变本页的统计定义。PNG 等带透明通道的图只统计 <code>alpha ≥ 16</code> 的像素，其余视为透明省略。</p><p>这里的 RGB 是浏览器交给画布的 8-bit 显示编码值，通常为 sRGB，不是线性光，也没有相机 RAW 的感光数据。不同浏览器、色彩管理设置和原文件 ICC 配置可能改变解码后的像素；需要严格比较时，请使用校准显示器、统一导出到同一色彩空间，并打开同一张导出图。</p></div>
+      </section>
+      <section>
+        <span class="num">02</span>
+        <div><h2>亮度 Y′：为什么不是“真实亮度”</h2><p>每个像素的编码亮度使用 <code>Y′ = 0.2126·R + 0.7152·G + 0.0722·B</code>，其中 R、G、B ∈ [0, 255]，四舍五入到整数后计入亮度直方图。这是显示编码域的 Rec.709 亮度近似，<b>不是 CIE 线性亮度</b>，也不是曝光值的 stops。它能很好地描述“屏幕上看起来哪里亮”，不能直接换算成物理场景亮度或曝光补偿。</p><p>通道直方图分别统计 R、G、B 每个通道的 0–255 频数。纵轴用 <code>√(count)</code> 缩放，让接近 0 的尾部和窄峰也能看见；因此直方图的视觉高度不是原始像素数。各通道面积使用叠加显示，颜色交叠是预期现象。</p></div>
+      </section>
+      <section>
+        <span class="num">03</span>
+        <div><h2>分位数与影调三区</h2><p>P1、P5、P50、P95、P99 是整数编码亮度的最近秩分位数：把可见像素的亮度从小到大排列，p 百分位的秩为 <code>⌈p/100 · N⌉</code>（从 1 开始），再减去 1 得数组下标。亮度直方图直接累计频数，结果与排序一致。P50 即中位亮度；P5–P95 的差称<b>反差跨度</b>，仅用于描述中心 90% 影调铺得多开。</p><p>影调三区按编码值切分：暗部 <code>&lt; 64</code>，中间调 <code>64–191</code>，高光 <code>≥ 192</code>。这是透明的工程约定，不是安塞尔·亚当斯分区、不是相机测光档，也不是审美分级。反差跨度读数：<b>0–59</b> 偏平、<b>60–149</b> 适中、<b>150–255</b> 较高；只描述分布形状，不告诉你该拉曲线还是保留灰雾。</p></div>
+      </section>
+      <section>
+        <span class="num">04</span>
+        <div><h2>“溢出”计数到底数了什么</h2><div class="table-wrap"><table><thead><tr><th>读数</th><th>判据（单个像素）</th><th>含义</th></tr></thead><tbody><tr><td>至少一个通道到顶</td><td>R=255 或 G=255 或 B=255</td><td>彩色高光可能已有单通道撞顶，通道里的信息无法恢复</td></tr><tr><td>三个通道全白</td><td>R=G=B=255</td><td>该像素为纯白，所有通道均可能剪裁</td></tr><tr><td>至少一个通道并底</td><td>R=0 或 G=0 或 B=0</td><td>可能是死黑，也可能是饱和色块中某通道为零，需打开 100% 视图判断</td></tr><tr><td>三个通道全黑</td><td>R=G=B=0</td><td>该像素为纯黑，所有通道均可能剪裁</td></tr></tbody></table></div><p>百分比的分母始终是可见像素数。界面中“高光”提示把单通道到顶占比 <b>≥ 0.05%</b> 视为需要注意，<b>≥ 1%</b> 提升为暖色警示；暗部同理。0.05% 以下的非零值显示为 <code>&lt;0.1%</code>，并非零。剪裁是已经发生的编码极限，靠后期不一定能找回细节；但一定比例的纯黑/纯白也可能是灯光、夜景、剪影或高调作品的创作选择，读数不判断对错。</p></div>
+      </section>
+      <section>
+        <span class="num">05</span>
+        <div><h2>通道均值、偏色与取样点</h2><p>通道均值是全部可见像素的算术平均 R/G/B（0–255）。相对绿色的差百分比定义为 <code>(meanR − meanG) ÷ meanG × 100%</code>，蓝色同理；绿色均值为 0 时显示“—”。它只反映画面整体的颜色能量：大片蓝天会让红色相对绿色显著偏低，却不一定代表白平衡错误。<b>这不是灰世界白平衡算法，也不输出色温、色调或校色建议。</b></p><p>点击预览会读取分析缩放后图像上的一个像素，显示原始 8-bit RGB、HEX、编码亮度和周围 5×5（半径 2 px）的均值。十字线与圆圈只画在另一张预览画布上，不写入文件。由于分析图可能被缩小，取样值不一定等于原始大图的同一物理位置；它是快速核对，不是校色吸管或原始 RAW 采样器。</p><p>浏览器会按系统色彩管理呈现图片；Canvas 分析值以浏览器解码结果为准。透明像素被排除，因此透明区域不会稀释平均值或计作纯黑。缩小的平滑核也会混合边缘像素，细小的高光点、噪点或单像素过曝可能在统计中被平均；要判断细节请回到原图 100% 与原始文件。</p></div>
+      </section>
+      <section>
+        <span class="num">06</span>
+        <div><h2>隐私、离线与可复现验证</h2><p>选片使用浏览器的本地 File 与 Object URL；图像不送进网络。应用的 CSP 明确禁用 <code>connect-src</code>，不使用分析、广告、统计、账号、Cookie 或本地存储。页面重开就是空灯箱；清空后释放预览对象。Service Worker 只缓存站点自身的最小静态外壳，首次通过 HTTPS 访问并激活后可离线重开；它不缓存、也不上传你的照片。</p><p>纯计算位于独立的 <code>src/analysis.js</code>，不依赖 DOM；Node 内置测试验证 RGB/亮度直方图守恒、透明像素排除、剪裁口径、分位数、取样和报告边界。浏览器回归则会在本机 Chrome 中用示例图检查载入、拖放、粘贴、统计、取样、错误恢复、换图、清空、键盘焦点、移动端无横向溢出、离线刷新和零第三方请求。</p><div class="callout"><b>一句话边界：</b>它帮助你看见照片里的光如何分布，不评价照片，不修复照片，也不替你决定它应该是什么样。</div></div>
+      </section>
+    </article>
+  </main>
+  <footer><span>影调体检台 ToneScope v1.0.0</span><span>读光，不替你决定。</span><a href="../index.html">回到灯箱</a></footer>
+</body>
+</html>
