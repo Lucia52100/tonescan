@@ -84,8 +84,8 @@ tonescan/
 ## 发布状态与来源
 
 - 源码：https://github.com/Lucia52100/tonescan
-- 原版发布入口：https://lucia52100.github.io/tonescan/ 与 [公式与边界](https://lucia52100.github.io/tonescan/docs/GUIDE.html)；GitHub Releases 的 `v1.0.0` 附件为原版发布包，SHA-256 记录在 `.sha256` 与 `.files.json`。
-- 本次暗房改版只在本地分支完成，尚未合并、推送或上线；上述入口和发布包不代表本次界面已经部署。
+- 在线入口：https://lucia52100.github.io/tonescan/ 与 [公式与边界](https://lucia52100.github.io/tonescan/docs/GUIDE.html)。
+- 当前版本为 **1.1.0**，暗房工作台改版已发布；对应离线发布包见 [ToneScope v1.1.0](https://github.com/Lucia52100/tonescan/releases/tag/v1.1.0)，SHA-256 记录在 `.sha256` 与 `.files.json`。`v1.0.0` 保留为初版记录。
 
 ## 许可
 
